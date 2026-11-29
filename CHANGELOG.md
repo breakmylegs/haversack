@@ -4,6 +4,10 @@ All notable changes to Haversack (called Keepsake until v0.51.0) are listed here
 
 ## [Unreleased]
 
+### Internal
+
+- The battery reading for Replication's transfer rule reads only the handheld's own power supplies. The Windows reading the PC host used is gone (ADR-0098), which also stops a test from depending on the battery of the computer running it.
+
 ## [0.61.0]
 
 > **Not yet tested on a device.** Published on the stable channel before the device run, at the owner's request. Report anything that misbehaves on the Releases page.
