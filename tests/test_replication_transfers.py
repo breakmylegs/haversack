@@ -55,6 +55,35 @@ def test_battery_state_from_sysfs(tmp_path):
     assert power.linux_battery_state(str(tmp_path / "none")) == (None, None)
 
 
+def test_the_battery_rule_reads_the_given_root_on_any_host(tmp_path, make_app):  # noqa: F811
+    """Handhelds only (ADR-0098): the reading never falls back to the host's own battery, so a test laptop
+    on a low battery cannot hold a transfer, and the app's power root is always the one read."""
+    base = tmp_path / "power" / "sys" / "class" / "power_supply" / "BAT0"
+    base.mkdir(parents=True)
+    (base / "type").write_text("Battery\n")
+    (base / "capacity").write_text("12\n")
+    (base / "status").write_text("Discharging\n")
+    assert power.battery_state(str(tmp_path / "power")) == (12, False)
+    assert power.battery_present(str(tmp_path / "power")) is True
+    assert power.battery_state(str(tmp_path / "none")) == (None, None)
+
+    async def scenario():
+        app = make_app("a")
+        app.power_root = str(tmp_path / "power")
+        await app.start()
+        try:
+            low = (await app.replication_transfers())["waitingFor"]
+            (base / "status").write_text("Charging\n")
+            charging = (await app.replication_transfers())["waitingFor"]
+        finally:
+            await app.stop()
+        return low, charging
+
+    low, charging = asyncio.run(scenario())
+    assert "battery is below" in low
+    assert charging is None
+
+
 @pytest.mark.parametrize(
     ("percent", "mains", "game", "waits"),
     [

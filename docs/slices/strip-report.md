@@ -24,7 +24,7 @@ Haversack now installs non-Steam games and moves them between handhelds, and not
 - **Whole remaining suite, run once:** the rewrite of `app.py` touches the module nearly every test imports.
   - First run: 1652 passed, 16 skipped, 5 failed, all in Replication.
   - Two failures came from Replication now being on by default: a stale assertion, and a real bug. The bug: Replication starts before the device is named and kept "Unnamed device" until a restart. Fixed: a rename now updates the running link's identity.
-  - The other three passed on rerun with the fix (27 passed). One had reported "the battery is below 30 percent", which looks like the laptop's own battery reaching a transfer hold; worth isolating later.
+  - The other three passed on rerun with the fix (27 passed). One had reported "the battery is below 30 percent": on Windows, the battery reading ignored the test's power folder and read the laptop's own battery. Fixed after the release by removing the Windows reading, which only the PC host needed, with a regression test (`test_the_battery_rule_reads_the_given_root_on_any_host`, 3 of 3 mutations caught).
 - **Mutation check** (`tmp/mutate.py`): 11 mutations, all caught.
   - The leftovers marker, removal and start call.
   - The game event's app ID, handled count and session open and close.
